@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3731525] - 2026-12-24 15:35:23 IST
+
+- **Progression**: `1934a7e` --> `a087bb0` --> `3731525`
+- **Old Commit Hash**: `1934a7e`
+- **New Commit Hash**: `3731525`
+- **Timestamp (IST)**: `2026-12-24 15:35:23 IST`
+- **Commit Message**: `feat(steps): display process steps as a numbered timeline`
+
+### Progression Summary
+Replaced the plain numbered list in the Record Details screen with an interactive vertical numbered Process Steps timeline showing clear Completed, Current, and Upcoming states.
+Added StepTimelineState and backward-compatible currentStepIndex persistence in ApplicationRecord, starter seed positions in SteporaStorage, and setCurrentStep() in SteporaController.
+Rendered an accessible icon-plus-text legend, distinct circular nodes (checkmark for Completed, ringed number for Current, outlined number for Upcoming), status-colored connector lines, and tap-to-update stage switching.
+Updated widget_test.dart to verify the Process Steps timeline labels and interactive advancement from 2 of 4 completed to 3 of 4 completed (flutter analyze: 0 errors, 0 warnings; flutter test: 6/6 passed).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__15-08-32.log is the newest session log and grew from 42 B to 246 B (last updated 15:31:53 IST) during this timeline update session.
+All 5 session logs from 2026-12-24 remain gitignored alongside klog_main.exe and were not staged or committed.
+Raw keystroke contents were intentionally not inspected or copied into the changelog to avoid exposing sensitive input.
+
+---
+
 ## [1934a7e] - 2026-12-24 15:16:07 IST
 
 - **Progression**: `0bc95d4` --> `1934a7e`
