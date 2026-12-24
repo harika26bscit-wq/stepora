@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [93595a9] - 2026-12-24 15:53:07 IST
+
+- **Progression**: `8825c3e` --> `36b45d2` --> `93595a9`
+- **Old Commit Hash**: `8825c3e`
+- **New Commit Hash**: `93595a9`
+- **Timestamp (IST)**: `2026-12-24 15:53:07 IST`
+- **Commit Message**: `feat(search): improve search bar, field coverage, and no-matches state`
+
+### Progression Summary
+Upgraded the Records search bar into a prominent bordered card with a clear hint ("Search by application, organization, step, or document..."), instant clear icon, live results summary, and a Clear filters action.
+Added a quick Search button in the Dashboard header so search is easy to reach from the landing screen.
+Expanded SteporaController.filteredRecords to match across title, organization, category, nextStep, eligibility, notes, documents, steps, and comments, and added clearFilters().
+Replaced the plain empty state with a friendly no-matches card quoting the active query/filter with Clear search and Show all statuses recovery buttons (flutter analyze: 0 errors, 0 warnings; flutter test: 8/8 passed).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__15-08-32.log is the newest session log and grew from 315 B to 373 B (last updated 15:50:28 IST) leading into this commit.
+All 5 session logs from 2026-12-24 remain gitignored alongside klog_main.exe and were not staged or committed.
+Raw keystroke contents were intentionally not inspected or copied into the changelog to avoid exposing sensitive input.
+
+---
+
 ## [8825c3e] - 2026-12-24 15:49:35 IST
 
 - **Progression**: `a586208` --> `611550b` --> `8825c3e`
