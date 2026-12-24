@@ -56,10 +56,21 @@ class SteporaController extends ChangeNotifier {
       return record.title.toLowerCase().contains(query) ||
           record.organization.toLowerCase().contains(query) ||
           record.category.toLowerCase().contains(query) ||
-          record.nextStep.toLowerCase().contains(query);
+          record.nextStep.toLowerCase().contains(query) ||
+          record.eligibility.toLowerCase().contains(query) ||
+          record.notes.toLowerCase().contains(query) ||
+          record.documents.any((d) => d.toLowerCase().contains(query)) ||
+          record.steps.any((s) => s.toLowerCase().contains(query)) ||
+          record.comments.any((c) => c.text.toLowerCase().contains(query));
     }).toList();
     list.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     return list;
+  }
+
+  void clearFilters() {
+    _selectedFilter = null;
+    _searchQuery = '';
+    notifyListeners();
   }
 
   Future<void> initialize() async {

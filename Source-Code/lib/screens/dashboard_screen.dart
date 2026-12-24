@@ -67,13 +67,25 @@ class DashboardScreen extends StatelessWidget {
                     ],
                   );
 
-                  final addButton = FilledButton.icon(
-                    onPressed: () => showApplicationFormDialog(
-                      context: context,
-                      controller: controller,
-                    ),
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Add Application'),
+                  final actions = Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () => controller.openApplicationsWithFilter(null),
+                        icon: const Icon(Icons.search_rounded, size: 18),
+                        label: const Text('Search'),
+                      ),
+                      FilledButton.icon(
+                        onPressed: () => showApplicationFormDialog(
+                          context: context,
+                          controller: controller,
+                        ),
+                        icon: const Icon(Icons.add_rounded, size: 18),
+                        label: const Text('Add Application'),
+                      ),
+                    ],
                   );
 
                   if (isCompact) {
@@ -82,7 +94,7 @@ class DashboardScreen extends StatelessWidget {
                       children: [
                         titleBlock,
                         const SizedBox(height: 16),
-                        addButton,
+                        actions,
                       ],
                     );
                   }
@@ -92,7 +104,7 @@ class DashboardScreen extends StatelessWidget {
                     children: [
                       Expanded(child: titleBlock),
                       const SizedBox(width: 20),
-                      addButton,
+                      actions,
                     ],
                   );
                 },

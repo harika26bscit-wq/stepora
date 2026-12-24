@@ -276,4 +276,49 @@ void main() {
     expect(controller.selectedTabIndex, 3);
     expect(find.text('Appearance'), findsOneWidget);
   });
+
+  testWidgets('Search field shows clear hint, live matches, and friendly no-matches state',
+      (WidgetTester tester) async {
+    final controller = SteporaController();
+    await controller.initialize();
+
+    await tester.pumpWidget(SteporaApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    // Quick Search button on Dashboard navigates directly to Records.
+    await tester.tap(find.text('Search'));
+    await tester.pumpAndSettle();
+    expect(controller.selectedTabIndex, 1);
+
+    final searchField = find.widgetWithText(
+      TextField,
+      'Search by application, organization, step, or document...',
+    );
+    expect(searchField, findsOneWidget);
+
+    // Search matching a document name inside saved records.
+    await tester.enterText(searchField, 'transcript');
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 match for "transcript"'), findsOneWidget);
+    expect(find.text('Cloud Systems Internship'), findsOneWidget);
+
+    // Search with zero matches shows friendly empty state and Clear search button.
+    await tester.enterText(searchField, 'nonexistent-keyword-xyz');
+    await tester.pumpAndSettle();
+
+    expect(find.text('No matching records found'), findsOneWidget);
+    expect(
+      find.textContaining('We couldn\'t find anything matching "nonexistent-keyword-xyz"'),
+      findsOneWidget,
+    );
+    final clearBtn = find.text('Clear search');
+    await tester.ensureVisible(clearBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(clearBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('No matching records found'), findsNothing);
+    expect(find.text('Showing all 6 records'), findsOneWidget);
+  });
 }
