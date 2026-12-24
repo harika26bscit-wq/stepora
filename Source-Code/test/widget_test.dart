@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:stepora/main.dart';
+import 'package:stepora/models/application_record.dart';
+import 'package:stepora/state/stepora_controller.dart';
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('Dashboard shows title, welcome message, summary cards, and status overview',
+      (WidgetTester tester) async {
+    final controller = SteporaController();
+    await controller.initialize();
+
+    await tester.pumpWidget(SteporaApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Stepora Dashboard'), findsOneWidget);
+    expect(find.textContaining('Welcome back'), findsOneWidget);
+    expect(find.text('At a Glance'), findsOneWidget);
+    expect(find.text('2 applications need your attention.'), findsOneWidget);
+
+    expect(find.text('Total'), findsOneWidget);
+    expect(find.text('In Progress'), findsWidgets);
+    expect(find.text('Completed'), findsWidgets);
+    expect(find.text('Needs Attention'), findsWidgets);
+
+    expect(find.text('Current-Status Overview'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('NEXT STEP'), findsWidgets);
+    expect(find.text('Due tomorrow'), findsOneWidget);
+    expect(find.byIcon(ApplicationStatus.inProgress.icon), findsWidgets);
+    expect(find.byIcon(ApplicationStatus.completed.icon), findsWidgets);
+    expect(find.byIcon(ApplicationStatus.needsAttention.icon), findsWidgets);
+
+    // Seeded data has 6 total records: 2 in progress, 2 completed, 2 needs attention.
+    expect(find.text('6'), findsOneWidget);
+    expect(find.text('Product Design Fellowship'), findsWidgets);
+    expect(find.text('Cloud Systems Internship'), findsWidgets);
+    expect(find.text('Mobile Engineering Grant'), findsWidgets);
+  });
+
+  testWidgets('Tapping a summary card filters Applications tab', (WidgetTester tester) async {
+    final controller = SteporaController();
+    await controller.initialize();
+
+    await tester.pumpWidget(SteporaApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Needs Attention').first);
+    await tester.pumpAndSettle();
+
+    expect(controller.selectedTabIndex, 1);
+    expect(controller.selectedFilter, ApplicationStatus.needsAttention);
+    expect(find.text('Cloud Systems Internship'), findsOneWidget);
+    expect(find.text('Annual Scholarship Renewal'), findsOneWidget);
+    expect(find.text('Mobile Engineering Grant'), findsNothing);
+  });
+
+  testWidgets('Pressing Enter posts a comment and persists it', (WidgetTester tester) async {
+    final controller = SteporaController();
+    await controller.initialize();
+
+    await tester.pumpWidget(SteporaApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    final target = find.text('Product Design Fellowship').first;
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Application Details'), findsOneWidget);
+    expect(find.text('Eligibility'), findsOneWidget);
+    expect(find.text('Required Documents'), findsOneWidget);
+    expect(find.text('2 of 3 ready'), findsOneWidget);
+    expect(find.text('Ready'), findsNWidgets(2));
+    expect(find.text('Still needed'), findsOneWidget);
+    expect(find.text('Steps'), findsOneWidget);
+    expect(find.text('Dates'), findsOneWidget);
+    expect(find.text('Notes'), findsOneWidget);
+
+    // Mark remaining document as Ready and verify progress updates.
+    final coverNote = find.text('Cover note');
+    await tester.ensureVisible(coverNote);
+    await tester.pumpAndSettle();
+    await tester.tap(coverNote);
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 of 3 ready'), findsOneWidget);
+    expect(find.text('All required documents are ready.'), findsOneWidget);
+
+    final commentField = find.widgetWithText(TextField, 'Add a note or comment...');
+    await tester.ensureVisible(commentField);
+    await tester.pumpAndSettle();
+    expect(commentField, findsOneWidget);
+
+    await tester.enterText(commentField, 'Followed up with hiring team');
+    await tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Followed up with hiring team'), findsOneWidget);
+    final updated = controller.findById('app-1');
+    expect(updated?.comments.first.text, 'Followed up with hiring team');
+  });
+
+  testWidgets('Changing status updates counts and overview dynamically',
+      (WidgetTester tester) async {
+    final controller = SteporaController();
+    await controller.initialize();
+
+    expect(controller.needsAttentionCount, 2);
+    expect(controller.completedCount, 2);
+
+    await controller.updateStatus('app-2', ApplicationStatus.completed);
+
+    expect(controller.needsAttentionCount, 1);
+    expect(controller.completedCount, 3);
+  });
+
+  testWidgets('Record cards expose clear View, Edit, and Delete actions and improved forms',
+      (WidgetTester tester) async {
+    final controller = SteporaController();
+    await controller.initialize();
+
+    await tester.pumpWidget(SteporaApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.text('View'), findsWidgets);
+    expect(find.text('Edit'), findsWidgets);
+    expect(find.text('Delete'), findsWidgets);
+
+    // Open Add Process form.
+    await tester.tap(find.text('Add Application'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add Process'), findsOneWidget);
+    expect(find.text('Save Process'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    // Open Edit Process form directly from a card.
+    final editButton = find.text('Edit').first;
+    await tester.ensureVisible(editButton);
+    await tester.pumpAndSettle();
+    await tester.tap(editButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Process'), findsOneWidget);
+    expect(find.text('CURRENT RECORD'), findsOneWidget);
+    expect(find.text('Save Changes'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+
+    // Editing a field shows Unsaved changes and Reset restores original text.
+    final nameField = find.widgetWithText(
+      TextFormField,
+      'Application / process name *',
+    );
+    await tester.ensureVisible(nameField);
+    await tester.enterText(nameField, 'Updated Fellowship Title');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsaved changes'), findsOneWidget);
+    expect(find.text('Reset'), findsOneWidget);
+
+    final resetButton = find.text('Reset');
+    await tester.ensureVisible(resetButton);
+    await tester.pumpAndSettle();
+    await tester.tap(resetButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unsaved changes'), findsNothing);
+  });
+
+  testWidgets('Validation shows plain-language errors and preserves entered values',
+      (WidgetTester tester) async {
+    final controller = SteporaController();
+    await controller.initialize();
+
+    await tester.pumpWidget(SteporaApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add Application'));
+    await tester.pumpAndSettle();
+
+    // Fill optional organization before leaving name too short.
+    final orgField = find.widgetWithText(TextFormField, 'Organization');
+    await tester.ensureVisible(orgField);
+    await tester.enterText(orgField, 'Bright Future Lab');
+    await tester.pumpAndSettle();
+
+    // Try saving with empty process name.
+    await tester.tap(find.text('Save Process'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Enter a name for this process so you can find it on your dashboard.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Everything you entered has been kept.'), findsOneWidget);
+    // Entered organization text must remain intact.
+    expect(find.text('Bright Future Lab'), findsOneWidget);
+
+    // Fix the name and confirm the inline error clears.
+    final nameField = find.widgetWithText(
+      TextFormField,
+      'Application / process name *',
+    );
+    await tester.ensureVisible(nameField);
+    await tester.enterText(nameField, 'Summer Lab Fellowship');
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Enter a name for this process so you can find it on your dashboard.',
+      ),
+      findsNothing,
+    );
+  });
+}
