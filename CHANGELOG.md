@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8825c3e] - 2026-12-24 15:49:35 IST
+
+- **Progression**: `a586208` --> `611550b` --> `8825c3e`
+- **Old Commit Hash**: `a586208`
+- **New Commit Hash**: `8825c3e`
+- **Timestamp (IST)**: `2026-12-24 15:49:35 IST`
+- **Commit Message**: `feat(nav): improve responsive navigation, add Deadlines tab, fix mobile overflows`
+
+### Progression Summary
+Upgraded HomeShell into a responsive navigation shell using a bottom NavigationBar on small screens (< 840px) and a side NavigationRail on wide screens (>= 840px, extended with the Stepora brand mark at >= 1120px).
+Standardized destination labels (Dashboard, Records, Deadlines, Settings) with consistent outlined-to-filled icons, styled active state theming in SteporaTheme, and added an accessible urgent deadline badge on Deadlines.
+Added the dedicated DeadlinesScreen grouping records chronologically under Overdue & Due Today, Due This Week, Later Deadlines, No Deadline Set, and Completed Applications, and linked it from Dashboard's Upcoming Deadlines "View all" button.
+Fixed narrow-phone (390x844) layout overflows caught by the new responsive navigation test in StatusOverviewSection and ApplicationListCard (flutter analyze: 0 errors, 0 warnings; flutter test: 7/7 passed).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__15-08-32.log is the newest session log and grew from 309 B to 315 B (last updated 15:44:19 IST) leading into this commit.
+All 5 session logs from 2026-12-24 remain gitignored alongside klog_main.exe and were not staged or committed.
+Raw keystroke contents were intentionally not inspected or copied into the changelog to avoid exposing sensitive input.
+
+---
+
 ## [a586208] - 2026-12-24 15:44:46 IST
 
 - **Progression**: `0f23a69` --> `fb45753` --> `a586208`
