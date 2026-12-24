@@ -321,4 +321,45 @@ void main() {
     expect(find.text('No matching records found'), findsNothing);
     expect(find.text('Showing all 6 records'), findsOneWidget);
   });
+
+  testWidgets('Status filter bar switches between All, In Progress, Completed, and Needs Attention',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final controller = SteporaController();
+    await controller.initialize();
+
+    await tester.pumpWidget(SteporaApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Records'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('In Progress'), findsWidgets);
+    expect(find.text('Completed'), findsWidgets);
+    expect(find.text('Needs Attention'), findsWidgets);
+
+    // Filter to Completed.
+    final completedFilter = find.text('Completed').first;
+    await tester.ensureVisible(completedFilter);
+    await tester.tap(completedFilter);
+    await tester.pumpAndSettle();
+
+    expect(controller.selectedFilter, ApplicationStatus.completed);
+    expect(find.text('Showing 2 completed records'), findsOneWidget);
+    expect(find.text('Mobile Engineering Grant'), findsOneWidget);
+    expect(find.text('Product Design Fellowship'), findsNothing);
+
+    // Switch back to All.
+    final allFilter = find.text('All').first;
+    await tester.ensureVisible(allFilter);
+    await tester.tap(allFilter);
+    await tester.pumpAndSettle();
+
+    expect(controller.selectedFilter, isNull);
+    expect(find.text('Showing all 6 records'), findsOneWidget);
+  });
 }

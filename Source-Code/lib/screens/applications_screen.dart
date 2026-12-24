@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../models/application_record.dart';
 import '../state/stepora_controller.dart';
 import '../theme/stepora_theme.dart';
 import '../widgets/application_detail_sheet.dart';
 import '../widgets/application_form_dialog.dart';
 import '../widgets/application_list_card.dart';
+import '../widgets/status_filter_bar.dart';
 
 class ApplicationsScreen extends StatefulWidget {
   const ApplicationsScreen({
@@ -171,42 +171,14 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Accessible status filter chips.
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FilterChip(
-                    avatar: Icon(
-                      Icons.layers_outlined,
-                      size: 16,
-                      color: palette.totalAccent,
-                    ),
-                    label: Text('Total (${controller.totalCount})'),
-                    selected: selected == null,
-                    selectedColor: palette.totalSurface,
-                    onSelected: (_) => controller.setFilter(null),
-                  ),
-                  for (final status in ApplicationStatus.values)
-                    FilterChip(
-                      avatar: Icon(
-                        status.icon,
-                        size: 16,
-                        color: palette.accentFor(status),
-                      ),
-                      label: Text(
-                        '${status.label} (${controller.countForStatus(status)})',
-                      ),
-                      selected: selected == status,
-                      selectedColor: palette.surfaceFor(status),
-                      side: BorderSide(
-                        color: selected == status
-                            ? palette.accentFor(status)
-                            : theme.colorScheme.outlineVariant,
-                      ),
-                      onSelected: (_) => controller.setFilter(status),
-                    ),
-                ],
+              // Responsive status filter bar: All, In Progress, Completed, Needs Attention.
+              StatusFilterBar(
+                selectedFilter: selected,
+                totalCount: controller.totalCount,
+                inProgressCount: controller.inProgressCount,
+                completedCount: controller.completedCount,
+                needsAttentionCount: controller.needsAttentionCount,
+                onSelect: controller.setFilter,
               ),
               const SizedBox(height: 14),
 
