@@ -6,6 +6,7 @@ import '../widgets/application_detail_sheet.dart';
 import '../widgets/application_form_dialog.dart';
 import '../widgets/application_list_card.dart';
 import '../widgets/status_filter_bar.dart';
+import '../widgets/stepora_empty_state.dart';
 
 class ApplicationsScreen extends StatefulWidget {
   const ApplicationsScreen({
@@ -217,83 +218,60 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
               ),
               const SizedBox(height: 14),
 
-              // Records list or friendly no-matches state.
+              // Records list or helpful empty / no-matches state.
               if (filtered.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 34,
+                if (hasActiveSearch)
+                  SteporaEmptyState(
+                    icon: Icons.search_off_rounded,
+                    title: 'No matching records found',
+                    message:
+                        'We couldn\'t find anything matching "$trimmedQuery"${selected != null ? ' in ${selected.label}' : ''}. Try a different keyword, or clear your search to see all records.',
+                    primaryActionLabel: 'Clear search',
+                    primaryActionIcon: Icons.close_rounded,
+                    onPrimaryAction: _clearSearch,
+                    secondaryActionLabel:
+                        selected != null ? 'Show all statuses' : 'Add Process',
+                    secondaryActionIcon: selected != null
+                        ? Icons.layers_outlined
+                        : Icons.add_rounded,
+                    onSecondaryAction: selected != null
+                        ? () => controller.setFilter(null)
+                        : () => showApplicationFormDialog(
+                              context: context,
+                              controller: controller,
+                            ),
+                  )
+                else if (selected != null)
+                  SteporaEmptyState(
+                    icon: selected.icon,
+                    accentColor: palette.accentFor(selected),
+                    surfaceColor: palette.surfaceFor(selected),
+                    title: 'No ${selected.label.toLowerCase()} records yet',
+                    message:
+                        'There are no applications marked ${selected.label} right now. Add a new process or view all saved records.',
+                    primaryActionLabel: 'Add Process',
+                    primaryActionIcon: Icons.add_rounded,
+                    onPrimaryAction: () => showApplicationFormDialog(
+                      context: context,
+                      controller: controller,
                     ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 420),
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: palette.totalSurface,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                hasActiveSearch
-                                    ? Icons.search_off_rounded
-                                    : Icons.inbox_outlined,
-                                size: 32,
-                                color: palette.totalAccent,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            Text(
-                              hasActiveSearch
-                                  ? 'No matching records found'
-                                  : (selected != null
-                                      ? 'No ${selected.label.toLowerCase()} records yet'
-                                      : 'No records saved yet'),
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              hasActiveSearch
-                                  ? 'We couldn\'t find anything matching "$trimmedQuery"${selected != null ? ' in ${selected.label}' : ''}. Try a different keyword, or clear your search to see all records.'
-                                  : (selected != null
-                                      ? 'There are no applications marked ${selected.label} right now.'
-                                      : 'Tap "Add" above to create your first application record.'),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                                height: 1.4,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 18),
-                            Wrap(
-                              spacing: 10,
-                              runSpacing: 8,
-                              alignment: WrapAlignment.center,
-                              children: [
-                                if (hasActiveSearch)
-                                  FilledButton.tonalIcon(
-                                    onPressed: _clearSearch,
-                                    icon: const Icon(Icons.close_rounded, size: 17),
-                                    label: const Text('Clear search'),
-                                  ),
-                                if (selected != null)
-                                  OutlinedButton(
-                                    onPressed: () => controller.setFilter(null),
-                                    child: const Text('Show all statuses'),
-                                  ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                    secondaryActionLabel: 'Show all statuses',
+                    secondaryActionIcon: Icons.layers_outlined,
+                    onSecondaryAction: () => controller.setFilter(null),
+                  )
+                else
+                  SteporaEmptyState(
+                    icon: Icons.folder_open_outlined,
+                    title: 'Your process list is empty',
+                    message:
+                        'Start tracking applications, internships, scholarships, or grants by adding your first process.',
+                    primaryActionLabel: 'Add Process',
+                    primaryActionIcon: Icons.add_rounded,
+                    onPrimaryAction: () => showApplicationFormDialog(
+                      context: context,
+                      controller: controller,
                     ),
-                  ),
-                )
+                  )
               else
                 Column(
                   children: [

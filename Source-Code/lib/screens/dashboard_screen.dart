@@ -9,6 +9,7 @@ import '../widgets/application_form_dialog.dart';
 import '../widgets/application_list_card.dart';
 import '../widgets/dashboard_section_header.dart';
 import '../widgets/status_overview_section.dart';
+import '../widgets/stepora_empty_state.dart';
 import '../widgets/summary_cards_grid.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -338,18 +339,20 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: _headerToContentSpacing),
               if (recent.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Center(
-                      child: Text(
-                        'No saved applications yet. Tap "Add Application" to get started.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
+                SteporaEmptyState(
+                  icon: Icons.rocket_launch_outlined,
+                  title: 'No processes yet',
+                  message:
+                      'Add your first application or process to track status, upcoming deadlines, required documents, and your next action.',
+                  primaryActionLabel: 'Add Process',
+                  primaryActionIcon: Icons.add_rounded,
+                  onPrimaryAction: () => showApplicationFormDialog(
+                    context: context,
+                    controller: controller,
                   ),
+                  secondaryActionLabel: 'Restore sample data',
+                  secondaryActionIcon: Icons.restore_rounded,
+                  onSecondaryAction: controller.resetSampleData,
                 )
               else
                 Column(

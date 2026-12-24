@@ -5,7 +5,9 @@ import '../state/stepora_controller.dart';
 import '../theme/stepora_theme.dart';
 import '../utils/date_formatters.dart';
 import '../widgets/application_detail_sheet.dart';
+import '../widgets/application_form_dialog.dart';
 import '../widgets/application_list_card.dart';
+import '../widgets/stepora_empty_state.dart';
 
 /// Dedicated screen grouping saved application deadlines by urgency and schedule.
 class DeadlinesScreen extends StatelessWidget {
@@ -79,17 +81,16 @@ class DeadlinesScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               if (controller.records.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(28),
-                    child: Center(
-                      child: Text(
-                        'No saved applications yet. Add an application with a deadline to track it here.',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
+                SteporaEmptyState(
+                  icon: Icons.event_available_outlined,
+                  title: 'No deadlines to track yet',
+                  message:
+                      'Add a process with a deadline to see upcoming and overdue dates organized here.',
+                  primaryActionLabel: 'Add Process',
+                  primaryActionIcon: Icons.add_rounded,
+                  onPrimaryAction: () => showApplicationFormDialog(
+                    context: context,
+                    controller: controller,
                   ),
                 )
               else ...[

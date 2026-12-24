@@ -362,4 +362,39 @@ void main() {
     expect(controller.selectedFilter, isNull);
     expect(find.text('Showing all 6 records'), findsOneWidget);
   });
+
+  testWidgets('Empty states guide next steps and expose Add Process action',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({
+      'stepora_applications_v1': '[]',
+    });
+    final controller = SteporaController();
+    await controller.initialize();
+
+    await tester.pumpWidget(SteporaApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    // Dashboard empty state.
+    expect(find.text('No processes yet'), findsOneWidget);
+    expect(find.text('Add Process'), findsOneWidget);
+    expect(find.text('Restore sample data'), findsOneWidget);
+
+    // Records empty state.
+    await tester.tap(find.text('Records'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your process list is empty'), findsOneWidget);
+    expect(find.text('Add Process'), findsOneWidget);
+
+    // Deadlines empty state.
+    await tester.tap(find.text('Deadlines'));
+    await tester.pumpAndSettle();
+    expect(find.text('No deadlines to track yet'), findsOneWidget);
+
+    // Add Process button opens the Add Process form.
+    final addProcessBtn = find.text('Add Process');
+    await tester.ensureVisible(addProcessBtn);
+    await tester.tap(addProcessBtn);
+    await tester.pumpAndSettle();
+    expect(find.text('Save Process'), findsOneWidget);
+  });
 }
