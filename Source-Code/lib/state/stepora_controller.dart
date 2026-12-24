@@ -134,10 +134,26 @@ class SteporaController extends ChangeNotifier {
     final validReadyDocs = updated.readyDocuments
         .where((doc) => updated.documents.contains(doc))
         .toList();
+    final maxStep = updated.steps.length;
+    final clampedStep = updated.currentStepIndex.clamp(0, maxStep);
     _records = _records.map((record) {
       if (record.id != updated.id) return record;
       return updated.copyWith(
         readyDocuments: validReadyDocs,
+        currentStepIndex: clampedStep,
+        updatedAt: DateTime.now(),
+      );
+    }).toList();
+    notifyListeners();
+    await _storage.saveRecords(_records);
+  }
+
+  Future<void> setCurrentStep(String id, int stepIndex) async {
+    _records = _records.map((record) {
+      if (record.id != id) return record;
+      final clamped = stepIndex.clamp(0, record.steps.length);
+      return record.copyWith(
+        currentStepIndex: clamped,
         updatedAt: DateTime.now(),
       );
     }).toList();

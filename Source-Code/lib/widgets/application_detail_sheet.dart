@@ -344,68 +344,38 @@ class _ApplicationDetailsScreenState extends State<_ApplicationDetailsScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      // 4. Steps section.
+                      // 4. Numbered Process Steps timeline section.
                       _DetailSectionCard(
-                        icon: Icons.format_list_numbered_rounded,
-                        title: 'Steps',
+                        icon: Icons.timeline_rounded,
+                        title: 'Process Steps',
                         trailing: record.steps.isEmpty
                             ? null
                             : Text(
-                                '${record.steps.length} step${record.steps.length == 1 ? '' : 's'}',
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
+                                record.completedStepsCount == record.steps.length
+                                    ? 'All steps completed'
+                                    : '${record.completedStepsCount} of ${record.steps.length} completed',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: record.completedStepsCount ==
+                                          record.steps.length
+                                      ? palette.completedAccent
+                                      : palette.inProgressAccent,
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
                               ),
                         child: record.steps.isEmpty
                             ? Text(
-                                'No process steps listed yet.',
+                                'No process steps listed yet. Tap Edit to add timeline steps.',
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               )
-                            : Column(
-                                children: [
-                                  for (int i = 0; i < record.steps.length; i++) ...[
-                                    Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Container(
-                                          width: 24,
-                                          height: 24,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            color: statusSurface,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: statusAccent.withValues(alpha: 0.35),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            '${i + 1}',
-                                            style: theme.textTheme.labelSmall?.copyWith(
-                                              color: statusAccent,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(top: 2),
-                                            child: Text(
-                                              record.steps[i],
-                                              style: theme.textTheme.bodyMedium?.copyWith(
-                                                height: 1.35,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    if (i < record.steps.length - 1)
-                                      const SizedBox(height: 10),
-                                  ],
-                                ],
+                            : _ProcessStepsTimeline(
+                                record: record,
+                                onSelectStep: (index) => widget.controller
+                                    .setCurrentStep(record.id, index),
                               ),
                       ),
                       const SizedBox(height: 16),
@@ -591,6 +561,320 @@ class _ApplicationDetailsScreenState extends State<_ApplicationDetailsScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ProcessStepsTimeline extends StatelessWidget {
+  const _ProcessStepsTimeline({
+    required this.record,
+    required this.onSelectStep,
+  });
+
+  final ApplicationRecord record;
+  final ValueChanged<int> onSelectStep;
+
+  Color _accentFor(
+    BuildContext context,
+    StepTimelineState state,
+  ) {
+    final palette = context.statusPalette;
+    switch (state) {
+      case StepTimelineState.completed:
+        return palette.completedAccent;
+      case StepTimelineState.current:
+        return record.status == ApplicationStatus.needsAttention
+            ? palette.needsAttentionAccent
+            : palette.inProgressAccent;
+      case StepTimelineState.upcoming:
+        return Theme.of(context).colorScheme.onSurfaceVariant;
+    }
+  }
+
+  Color _surfaceFor(
+    BuildContext context,
+    StepTimelineState state,
+  ) {
+    final palette = context.statusPalette;
+    switch (state) {
+      case StepTimelineState.completed:
+        return palette.completedSurface;
+      case StepTimelineState.current:
+        return record.status == ApplicationStatus.needsAttention
+            ? palette.needsAttentionSurface
+            : palette.inProgressSurface;
+      case StepTimelineState.upcoming:
+        return Theme.of(context).colorScheme.surfaceContainerHighest;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final palette = context.statusPalette;
+    final currentAccent = _accentFor(context, StepTimelineState.current);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Calm accessible legend (icon + text, never color alone).
+        Wrap(
+          spacing: 14,
+          runSpacing: 6,
+          children: [
+            _TimelineLegendItem(
+              icon: StepTimelineState.completed.icon,
+              label: 'Completed',
+              color: palette.completedAccent,
+            ),
+            _TimelineLegendItem(
+              icon: StepTimelineState.current.icon,
+              label: 'Current',
+              color: currentAccent,
+            ),
+            _TimelineLegendItem(
+              icon: StepTimelineState.upcoming.icon,
+              label: 'Upcoming',
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Tap any step to mark it as your current stage.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Vertical numbered timeline rows.
+        for (int i = 0; i < record.steps.length; i++) ...[
+          Builder(
+            builder: (context) {
+              final state = record.stepStateAt(i);
+              final isLast = i == record.steps.length - 1;
+              final accent = _accentFor(context, state);
+              final surface = _surfaceFor(context, state);
+              final isCompleted = state == StepTimelineState.completed;
+              final isCurrent = state == StepTimelineState.current;
+              final nextLineColor = isCompleted
+                  ? palette.completedAccent.withValues(alpha: 0.55)
+                  : theme.colorScheme.outlineVariant;
+
+              return Semantics(
+                button: true,
+                label: 'Step ${i + 1}: ${record.steps[i]}, ${state.label}',
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Left timeline node + vertical connector line.
+                      SizedBox(
+                        width: 34,
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 30,
+                              height: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: isCompleted
+                                    ? palette.completedAccent
+                                    : (isCurrent ? surface : theme.colorScheme.surface),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isCompleted
+                                      ? palette.completedAccent
+                                      : (isCurrent
+                                          ? accent
+                                          : theme.colorScheme.outlineVariant),
+                                  width: isCurrent ? 2.2 : 1.4,
+                                ),
+                              ),
+                              child: isCompleted
+                                  ? Icon(
+                                      Icons.check_rounded,
+                                      size: 16,
+                                      color: theme.colorScheme.onPrimary,
+                                    )
+                                  : Text(
+                                      '${i + 1}',
+                                      style: theme.textTheme.labelMedium?.copyWith(
+                                        color: accent,
+                                        fontWeight: isCurrent
+                                            ? FontWeight.w800
+                                            : FontWeight.w600,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                            ),
+                            if (!isLast)
+                              Expanded(
+                                child: Container(
+                                  width: 2,
+                                  margin: const EdgeInsets.symmetric(vertical: 4),
+                                  color: nextLineColor,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+
+                      // Right step content card/tile.
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+                          child: Material(
+                            color: isCurrent
+                                ? surface.withValues(alpha: 0.72)
+                                : (isCompleted
+                                    ? palette.completedSurface.withValues(alpha: 0.28)
+                                    : Colors.transparent),
+                            borderRadius: BorderRadius.circular(12),
+                            child: InkWell(
+                              onTap: () => onSelectStep(i),
+                              borderRadius: BorderRadius.circular(12),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: isCurrent
+                                        ? accent.withValues(alpha: 0.45)
+                                        : (isCompleted
+                                            ? palette.completedAccent
+                                                .withValues(alpha: 0.2)
+                                            : theme.colorScheme.outlineVariant
+                                                .withValues(alpha: 0.55)),
+                                    width: isCurrent ? 1.3 : 1.0,
+                                  ),
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Step ${i + 1}',
+                                            style: theme.textTheme.labelSmall
+                                                ?.copyWith(
+                                              color: accent,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.3,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            record.steps[i],
+                                            style: theme.textTheme.bodyMedium
+                                                ?.copyWith(
+                                              fontWeight: isCurrent
+                                                  ? FontWeight.w700
+                                                  : FontWeight.w500,
+                                              color: state ==
+                                                      StepTimelineState.upcoming
+                                                  ? theme.colorScheme
+                                                      .onSurfaceVariant
+                                                  : theme.colorScheme.onSurface,
+                                              height: 1.35,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isCurrent || isCompleted
+                                            ? surface
+                                            : theme.colorScheme
+                                                .surfaceContainerHighest
+                                                .withValues(alpha: 0.65),
+                                        borderRadius: BorderRadius.circular(99),
+                                        border: Border.all(
+                                          color: accent.withValues(alpha: 0.3),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            state.icon,
+                                            size: 12,
+                                            color: accent,
+                                          ),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            state.label,
+                                            style: theme.textTheme.labelSmall
+                                                ?.copyWith(
+                                              color: accent,
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TimelineLegendItem extends StatelessWidget {
+  const _TimelineLegendItem({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
+        ),
+      ],
     );
   }
 }

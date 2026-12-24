@@ -79,9 +79,21 @@ void main() {
     expect(find.text('2 of 3 ready'), findsOneWidget);
     expect(find.text('Ready'), findsNWidgets(2));
     expect(find.text('Still needed'), findsOneWidget);
-    expect(find.text('Steps'), findsOneWidget);
+    expect(find.text('Process Steps'), findsOneWidget);
+    expect(find.text('2 of 4 completed'), findsOneWidget);
+    expect(find.text('Current'), findsWidgets);
+    expect(find.text('Upcoming'), findsWidgets);
     expect(find.text('Dates'), findsOneWidget);
     expect(find.text('Notes'), findsOneWidget);
+
+    // Move active stage to Step 4 and verify timeline count updates.
+    final stepFour = find.text('Final decision & cohort onboarding');
+    await tester.ensureVisible(stepFour);
+    await tester.pumpAndSettle();
+    await tester.tap(stepFour);
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 of 4 completed'), findsOneWidget);
 
     // Mark remaining document as Ready and verify progress updates.
     final coverNote = find.text('Cover note');

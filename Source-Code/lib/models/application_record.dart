@@ -71,6 +71,18 @@ class ApplicationComment {
   }
 }
 
+/// Visual state of a step inside the numbered process timeline.
+enum StepTimelineState {
+  completed('Completed', Icons.check_circle_outline_rounded),
+  current('Current', Icons.timelapse_rounded),
+  upcoming('Upcoming', Icons.radio_button_unchecked_rounded);
+
+  const StepTimelineState(this.label, this.icon);
+
+  final String label;
+  final IconData icon;
+}
+
 /// Core saved record displayed across Stepora dashboard and application views.
 class ApplicationRecord {
   const ApplicationRecord({
@@ -87,6 +99,7 @@ class ApplicationRecord {
     this.documents = const [],
     this.readyDocuments = const [],
     this.steps = const [],
+    this.currentStepIndex = 0,
     this.notes = '',
     this.comments = const [],
   });
@@ -104,8 +117,26 @@ class ApplicationRecord {
   final List<String> documents;
   final List<String> readyDocuments;
   final List<String> steps;
+  final int currentStepIndex;
   final String notes;
   final List<ApplicationComment> comments;
+
+  int get effectiveCurrentStepIndex {
+    if (steps.isEmpty) return 0;
+    if (status == ApplicationStatus.completed) return steps.length;
+    if (currentStepIndex < 0) return 0;
+    if (currentStepIndex > steps.length) return steps.length;
+    return currentStepIndex;
+  }
+
+  int get completedStepsCount => effectiveCurrentStepIndex;
+
+  StepTimelineState stepStateAt(int index) {
+    final active = effectiveCurrentStepIndex;
+    if (index < active) return StepTimelineState.completed;
+    if (index == active) return StepTimelineState.current;
+    return StepTimelineState.upcoming;
+  }
 
   bool isDocumentReady(String document) => readyDocuments.contains(document);
 
@@ -133,6 +164,7 @@ class ApplicationRecord {
     List<String>? documents,
     List<String>? readyDocuments,
     List<String>? steps,
+    int? currentStepIndex,
     String? notes,
     List<ApplicationComment>? comments,
   }) {
@@ -150,6 +182,7 @@ class ApplicationRecord {
       documents: documents ?? this.documents,
       readyDocuments: readyDocuments ?? this.readyDocuments,
       steps: steps ?? this.steps,
+      currentStepIndex: currentStepIndex ?? this.currentStepIndex,
       notes: notes ?? this.notes,
       comments: comments ?? this.comments,
     );
@@ -170,6 +203,7 @@ class ApplicationRecord {
       'documents': documents,
       'readyDocuments': readyDocuments,
       'steps': steps,
+      'currentStepIndex': currentStepIndex,
       'notes': notes,
       'comments': comments.map((c) => c.toJson()).toList(),
     };
@@ -218,6 +252,7 @@ class ApplicationRecord {
       documents: parsedDocs,
       readyDocuments: parsedReadyDocs,
       steps: parsedSteps,
+      currentStepIndex: (json['currentStepIndex'] as num?)?.toInt() ?? 0,
       notes: json['notes'] as String? ?? '',
       comments: parsedComments,
     );
