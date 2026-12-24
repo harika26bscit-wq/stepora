@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b125e13] - 2026-12-24 15:56:37 IST
+
+- **Progression**: `93595a9` --> `f342799` --> `b125e13`
+- **Old Commit Hash**: `93595a9`
+- **New Commit Hash**: `b125e13`
+- **Timestamp (IST)**: `2026-12-24 15:56:37 IST`
+- **Commit Message**: `feat(filters): add high-contrast responsive status filter bar`
+
+### Progression Summary
+Created the shared StatusFilterBar widget with exact labels for All, In Progress, Completed, and Needs Attention.
+Made the active filter unmistakable with a solid high-contrast filled pill, check icon, bold label, inverted tabular count badge, and smooth 180ms transition, while keeping full Semantics labels.
+Built responsive layout behavior: a compact single-row horizontally scrollable strip on narrow phones (< 640px) and wrapped pills on wider screens (>= 640px).
+Replaced FilterChips in ApplicationsScreen, removed the unused application_record.dart import, and verified switching at 390x844 in widget_test.dart (flutter analyze: 0 errors, 0 warnings; flutter test: 9/9 passed).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__15-08-32.log is the newest session log and grew from 373 B to 443 B (last updated 15:52:56 IST) leading into this commit.
+All 5 session logs from 2026-12-24 remain gitignored alongside klog_main.exe and were not staged or committed.
+Raw keystroke contents were intentionally not inspected or copied into the changelog to avoid exposing sensitive input.
+
+---
+
 ## [93595a9] - 2026-12-24 15:53:07 IST
 
 - **Progression**: `8825c3e` --> `36b45d2` --> `93595a9`
