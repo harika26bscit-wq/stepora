@@ -30,7 +30,7 @@ void main() {
 
     expect(find.text('Current-Status Overview'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
-    expect(find.text('NEXT STEP'), findsWidgets);
+    expect(find.textContaining('NEXT ACTION'), findsWidgets);
     expect(find.text('Due tomorrow'), findsOneWidget);
     expect(find.byIcon(ApplicationStatus.inProgress.icon), findsWidgets);
     expect(find.byIcon(ApplicationStatus.completed.icon), findsWidgets);
@@ -74,6 +74,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Application Details'), findsOneWidget);
+    expect(find.text('NEXT ACTION'), findsOneWidget);
+    expect(find.text('1 doc still needed (Cover note)'), findsOneWidget);
     expect(find.text('Eligibility'), findsOneWidget);
     expect(find.text('Required Documents'), findsOneWidget);
     expect(find.text('2 of 3 ready'), findsOneWidget);
@@ -95,7 +97,7 @@ void main() {
 
     expect(find.text('3 of 4 completed'), findsOneWidget);
 
-    // Mark remaining document as Ready and verify progress updates.
+    // Mark remaining document as Ready and verify progress AND next action context update.
     final coverNote = find.text('Cover note');
     await tester.ensureVisible(coverNote);
     await tester.pumpAndSettle();
@@ -104,6 +106,10 @@ void main() {
 
     expect(find.text('3 of 3 ready'), findsOneWidget);
     expect(find.text('All required documents are ready.'), findsOneWidget);
+    expect(
+      find.text('Step 4 of 4: Final decision & cohort onboarding'),
+      findsOneWidget,
+    );
 
     final commentField = find.widgetWithText(TextField, 'Add a note or comment...');
     await tester.ensureVisible(commentField);

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/application_record.dart';
 import '../theme/stepora_theme.dart';
 import 'application_detail_sheet.dart';
+import 'next_action_callout.dart';
 
 const List<String> _months = [
   'Jan',
@@ -114,7 +115,6 @@ class ApplicationListCard extends StatelessWidget {
     final theme = Theme.of(context);
     final palette = context.statusPalette;
     final statusAccent = palette.accentFor(record.status);
-    final statusSurface = palette.surfaceFor(record.status);
     final urgent = isDueUrgent(record);
     final dueLabel = formatDueLabel(
       record.dueDate,
@@ -172,61 +172,8 @@ class ApplicationListCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
 
-                      // 2. Next step highlight strip.
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: statusSurface.withValues(alpha: 0.55),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: statusAccent.withValues(alpha: 0.16),
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'NEXT STEP',
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: statusAccent,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.6,
-                                fontSize: 10,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2),
-                                  child: Icon(
-                                    Icons.arrow_forward_rounded,
-                                    size: 14,
-                                    color: statusAccent,
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    record.nextStep,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                      height: 1.3,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                      // 2. Highlighted next action derived from saved process info.
+                      NextActionCallout(record: record, compact: true),
                       const SizedBox(height: 14),
 
                       // 3. Due date & quiet metadata row.

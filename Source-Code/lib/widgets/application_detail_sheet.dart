@@ -5,6 +5,7 @@ import '../state/stepora_controller.dart';
 import '../theme/stepora_theme.dart';
 import 'application_form_dialog.dart';
 import 'application_list_card.dart';
+import 'next_action_callout.dart';
 
 String formatRelativeTime(DateTime dateTime) {
   final diff = DateTime.now().difference(dateTime);
@@ -126,8 +127,6 @@ class _ApplicationDetailsScreenState extends State<_ApplicationDetailsScreen> {
           );
         }
 
-        final statusAccent = palette.accentFor(record.status);
-        final statusSurface = palette.surfaceFor(record.status);
         final urgent = isDueUrgent(record);
 
         return Scaffold(
@@ -192,7 +191,11 @@ class _ApplicationDetailsScreenState extends State<_ApplicationDetailsScreen> {
                           StatusBadge(status: record.status),
                         ],
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 18),
+
+                      // Highlighted Next Action spotlight derived from saved process data.
+                      NextActionCallout(record: record, compact: false),
+                      const SizedBox(height: 18),
 
                       // 1. Application Details section.
                       _DetailSectionCard(
@@ -254,38 +257,6 @@ class _ApplicationDetailsScreenState extends State<_ApplicationDetailsScreen> {
                                   },
                                 );
                               }).toList(),
-                            ),
-                            const SizedBox(height: 16),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: statusSurface.withValues(alpha: 0.7),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: statusAccent.withValues(alpha: 0.25),
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'NEXT STEP',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: statusAccent,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.6,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    record.nextStep,
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
                             ),
                           ],
                         ),

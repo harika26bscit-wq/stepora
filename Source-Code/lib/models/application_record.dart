@@ -149,6 +149,54 @@ class ApplicationRecord {
     return readyDocumentsCount / documents.length;
   }
 
+  List<String> get missingDocuments {
+    return documents.where((doc) => !readyDocuments.contains(doc)).toList();
+  }
+
+  String? get currentTimelineStep {
+    final active = effectiveCurrentStepIndex;
+    if (steps.isEmpty || active >= steps.length) return null;
+    return steps[active];
+  }
+
+  /// Clear next action derived directly from saved process information.
+  String get recommendedNextAction {
+    final savedNext = nextStep.trim();
+    if (status == ApplicationStatus.completed) {
+      return savedNext.isNotEmpty
+          ? savedNext
+          : 'Application completed — no further action needed.';
+    }
+    if (savedNext.isNotEmpty) return savedNext;
+    if (missingDocuments.isNotEmpty) {
+      return 'Prepare document: ${missingDocuments.first}';
+    }
+    final activeStep = currentTimelineStep;
+    if (activeStep != null) {
+      return 'Continue Step ${effectiveCurrentStepIndex + 1}: $activeStep';
+    }
+    return 'Review application status';
+  }
+
+  /// Concise supporting context pulled strictly from saved documents, steps, or deadline.
+  String get nextActionContext {
+    if (status == ApplicationStatus.completed) {
+      return 'All required actions finished';
+    }
+    final missing = missingDocuments;
+    if (missing.isNotEmpty) {
+      final countLabel = missing.length == 1
+          ? '1 doc still needed'
+          : '${missing.length} docs still needed';
+      return '$countLabel (${missing.first})';
+    }
+    final activeStep = currentTimelineStep;
+    if (activeStep != null) {
+      return 'Step ${effectiveCurrentStepIndex + 1} of ${steps.length}: $activeStep';
+    }
+    return 'From your saved process record';
+  }
+
   ApplicationRecord copyWith({
     String? id,
     String? title,
