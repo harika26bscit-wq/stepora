@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0f23a69] - 2026-12-24 15:40:20 IST
+
+- **Progression**: `3731525` --> `0217a54` --> `0f23a69`
+- **Old Commit Hash**: `3731525`
+- **New Commit Hash**: `0f23a69`
+- **Timestamp (IST)**: `2026-12-24 15:40:20 IST`
+- **Commit Message**: `feat(next-action): highlight next action on cards and details screen`
+
+### Progression Summary
+Added saved-data helpers (missingDocuments, currentTimelineStep, recommendedNextAction, nextActionContext) on ApplicationRecord to highlight each application's next action directly from saved process state.
+Created the shared NextActionCallout widget showing a clear NEXT ACTION / NEXT ACTION · PRIORITY / STATUS SUMMARY eyebrow, icon, action text, supporting context line, and due date.
+Integrated NextActionCallout on both ApplicationListCard (compact mode) and the top of the Record Details screen (expanded spotlight), replacing the duplicate inner NEXT STEP box and removing two unused locals.
+Updated widget_test.dart to confirm NEXT ACTION renders on cards and details and updates live from missing documents to the active timeline step (flutter analyze: 0 errors, 0 warnings; flutter test: 6/6 passed).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__15-08-32.log is the newest session log and grew from 246 B to 275 B (last updated 15:35:07 IST) leading into this commit.
+All 5 session logs from 2026-12-24 remain gitignored alongside klog_main.exe and were not staged or committed.
+Raw keystroke contents were intentionally not inspected or copied into the changelog to avoid exposing sensitive input.
+
+---
+
 ## [3731525] - 2026-12-24 15:35:23 IST
 
 - **Progression**: `1934a7e` --> `a087bb0` --> `3731525`
