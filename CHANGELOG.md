@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a586208] - 2026-12-24 15:44:46 IST
+
+- **Progression**: `0f23a69` --> `fb45753` --> `a586208`
+- **Old Commit Hash**: `0f23a69`
+- **New Commit Hash**: `a586208`
+- **Timestamp (IST)**: `2026-12-24 15:44:46 IST`
+- **Commit Message**: `feat(dates): standardize date format and highlight upcoming deadlines`
+
+### Progression Summary
+Added lib/utils/date_formatters.dart to enforce a single unambiguous DD MMM YYYY date format (e.g., 25 Dec 2026), relative timestamps, DeadlineUrgency tiers with distinct icons, and clearly labeled deadline helpers.
+Added an Upcoming Deadlines section on the Dashboard surfacing overdue and active deadlines within the next 7 days, sorted chronologically with accessible urgency badges.
+Upgraded the Record Details Dates & Deadlines section with labeled rows explaining Application Deadline, Submitted / Started, and Last Updated, and standardized comment timestamps, record card badges, NextActionCallout, and Add/Edit form deadline labels.
+Updated widget_test.dart to verify Upcoming Deadlines and standardized labeled date rows (flutter analyze: 0 errors, 0 warnings; flutter test: 6/6 passed).
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__15-08-32.log is the newest session log and grew from 275 B to 309 B (last updated 15:40:09 IST) leading into this commit.
+All 5 session logs from 2026-12-24 remain gitignored alongside klog_main.exe and were not staged or committed.
+Raw keystroke contents were intentionally not inspected or copied into the changelog to avoid exposing sensitive input.
+
+---
+
 ## [0f23a69] - 2026-12-24 15:40:20 IST
 
 - **Progression**: `3731525` --> `0217a54` --> `0f23a69`
