@@ -177,10 +177,14 @@ class DashboardScreen extends StatelessWidget {
 
               // 3. Upcoming Deadlines section when active due dates are within 7 days / overdue.
               if (upcomingDeadlines.isNotEmpty) ...[
-                const DashboardSectionHeader(
+                DashboardSectionHeader(
                   title: 'Upcoming Deadlines',
                   subtitle:
                       'Overdue and active deadlines arriving within the next 7 days.',
+                  trailing: TextButton(
+                    onPressed: () => controller.setTab(2),
+                    child: const Text('View all'),
+                  ),
                 ),
                 const SizedBox(height: _headerToContentSpacing),
                 Card(

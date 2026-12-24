@@ -167,8 +167,27 @@ class SteporaTheme {
         backgroundColor: cardColor,
         elevation: 0,
         indicatorColor: palette.totalSurface,
-        height: 70,
+        height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected
+                ? palette.totalAccent
+                : scheme.onSurfaceVariant,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final isSelected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 22,
+            color: isSelected
+                ? palette.totalAccent
+                : scheme.onSurfaceVariant,
+          );
+        }),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

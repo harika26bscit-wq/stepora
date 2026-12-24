@@ -179,13 +179,16 @@ class ApplicationListCard extends StatelessWidget {
                                     color: dueAccent,
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    dueLabel,
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      fontWeight: isOverdueOrToday || isSoon
-                                          ? FontWeight.w700
-                                          : FontWeight.w600,
-                                      color: dueAccent,
+                                  Flexible(
+                                    child: Text(
+                                      dueLabel,
+                                      style: theme.textTheme.labelSmall?.copyWith(
+                                        fontWeight: isOverdueOrToday || isSoon
+                                            ? FontWeight.w700
+                                            : FontWeight.w600,
+                                        color: dueAccent,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ],
@@ -250,68 +253,77 @@ class ApplicationListCard extends StatelessWidget {
                         color: theme.colorScheme.outlineVariant.withValues(alpha: 0.55),
                       ),
                       const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Semantics(
-                            button: true,
-                            label: 'View ${record.title}',
-                            child: TextButton.icon(
-                              onPressed: onTap,
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                minimumSize: const Size(0, 36),
-                                foregroundColor: palette.totalAccent,
-                              ),
-                              icon: const Icon(Icons.visibility_outlined, size: 16),
-                              label: const Text('View'),
-                            ),
-                          ),
-                          if (onEdit != null) ...[
-                            const SizedBox(width: 4),
-                            Semantics(
-                              button: true,
-                              label: 'Edit ${record.title}',
-                              child: TextButton.icon(
-                                onPressed: onEdit,
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          spacing: 4,
+                          runSpacing: 2,
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Wrap(
+                              spacing: 2,
+                              children: [
+                                Semantics(
+                                  button: true,
+                                  label: 'View ${record.title}',
+                                  child: TextButton.icon(
+                                    onPressed: onTap,
+                                    style: TextButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 4,
+                                      ),
+                                      minimumSize: const Size(0, 36),
+                                      foregroundColor: palette.totalAccent,
+                                    ),
+                                    icon: const Icon(Icons.visibility_outlined, size: 15),
+                                    label: const Text('View'),
                                   ),
-                                  minimumSize: const Size(0, 36),
-                                  foregroundColor: palette.inProgressAccent,
                                 ),
-                                icon: const Icon(Icons.edit_outlined, size: 16),
-                                label: const Text('Edit'),
-                              ),
+                                if (onEdit != null)
+                                  Semantics(
+                                    button: true,
+                                    label: 'Edit ${record.title}',
+                                    child: TextButton.icon(
+                                      onPressed: onEdit,
+                                      style: TextButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        minimumSize: const Size(0, 36),
+                                        foregroundColor: palette.inProgressAccent,
+                                      ),
+                                      icon: const Icon(Icons.edit_outlined, size: 15),
+                                      label: const Text('Edit'),
+                                    ),
+                                  ),
+                              ],
                             ),
+                            if (onDelete != null)
+                              Semantics(
+                                button: true,
+                                label: 'Delete ${record.title}',
+                                child: TextButton.icon(
+                                  onPressed: onDelete,
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    minimumSize: const Size(0, 36),
+                                    foregroundColor: theme.colorScheme.error,
+                                  ),
+                                  icon: const Icon(
+                                    Icons.delete_outline_rounded,
+                                    size: 15,
+                                  ),
+                                  label: const Text('Delete'),
+                                ),
+                              ),
                           ],
-                          const Spacer(),
-                          if (onDelete != null)
-                            Semantics(
-                              button: true,
-                              label: 'Delete ${record.title}',
-                              child: TextButton.icon(
-                                onPressed: onDelete,
-                                style: TextButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  minimumSize: const Size(0, 36),
-                                  foregroundColor: theme.colorScheme.error,
-                                ),
-                                icon: const Icon(
-                                  Icons.delete_outline_rounded,
-                                  size: 16,
-                                ),
-                                label: const Text('Delete'),
-                              ),
-                            ),
-                        ],
+                        ),
                       ),
                     ],
                   ),

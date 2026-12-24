@@ -246,4 +246,34 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('Main navigation switches cleanly across Dashboard, Records, Deadlines, and Settings on small screens',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final controller = SteporaController();
+    await controller.initialize();
+
+    await tester.pumpWidget(SteporaApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.text('Records'), findsOneWidget);
+    expect(find.text('Deadlines'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+
+    await tester.tap(find.text('Deadlines'));
+    await tester.pumpAndSettle();
+    expect(controller.selectedTabIndex, 2);
+    expect(find.text('Overdue & Due Today'), findsOneWidget);
+    expect(find.text('Due This Week (Next 7 Days)'), findsOneWidget);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(controller.selectedTabIndex, 3);
+    expect(find.text('Appearance'), findsOneWidget);
+  });
 }
