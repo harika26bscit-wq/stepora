@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/application_record.dart';
 import '../state/stepora_controller.dart';
 import '../theme/stepora_theme.dart';
+import '../utils/date_formatters.dart';
 import '../widgets/application_detail_sheet.dart';
 import '../widgets/application_form_dialog.dart';
 import '../widgets/application_list_card.dart';
@@ -27,6 +28,10 @@ class DashboardScreen extends StatelessWidget {
     final palette = context.statusPalette;
     final recent = controller.recentRecords;
     final attentionCount = controller.needsAttentionCount;
+    final upcomingDeadlines = controller.records
+        .where(isDeadlineUpcomingSoon)
+        .toList()
+      ..sort((a, b) => a.dueDate!.compareTo(b.dueDate!));
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 36),
@@ -170,7 +175,125 @@ class DashboardScreen extends StatelessWidget {
               ],
               const SizedBox(height: _sectionSpacing),
 
-              // 3. Current-Status Overview — consistent outer heading + card layout.
+              // 3. Upcoming Deadlines section when active due dates are within 7 days / overdue.
+              if (upcomingDeadlines.isNotEmpty) ...[
+                const DashboardSectionHeader(
+                  title: 'Upcoming Deadlines',
+                  subtitle:
+                      'Overdue and active deadlines arriving within the next 7 days.',
+                ),
+                const SizedBox(height: _headerToContentSpacing),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        for (int i = 0; i < upcomingDeadlines.length; i++) ...[
+                          Builder(
+                            builder: (context) {
+                              final record = upcomingDeadlines[i];
+                              final urgency = deadlineUrgencyFor(record);
+                              final isHigh = urgency == DeadlineUrgency.overdue ||
+                                  urgency == DeadlineUrgency.today;
+                              final accent = isHigh
+                                  ? palette.needsAttentionAccent
+                                  : palette.inProgressAccent;
+                              final surface = isHigh
+                                  ? palette.needsAttentionSurface
+                                  : palette.inProgressSurface;
+
+                              return Material(
+                                color: surface.withValues(alpha: 0.55),
+                                borderRadius: BorderRadius.circular(12),
+                                child: InkWell(
+                                  onTap: () => showApplicationDetailSheet(
+                                    context: context,
+                                    controller: controller,
+                                    recordId: record.id,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 14,
+                                      vertical: 12,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: accent.withValues(alpha: 0.25),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          urgency.icon,
+                                          size: 18,
+                                          color: accent,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                record.title,
+                                                style: theme
+                                                    .textTheme.bodyMedium
+                                                    ?.copyWith(
+                                                  fontWeight: FontWeight.w700,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                formatDueSummary(
+                                                  record.dueDate,
+                                                  isCompleted: false,
+                                                ),
+                                                style: theme.textTheme.bodySmall
+                                                    ?.copyWith(
+                                                  color: accent,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          urgency.badgeLabel,
+                                          style: theme.textTheme.labelSmall
+                                              ?.copyWith(
+                                            color: accent,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 2),
+                                        Icon(
+                                          Icons.chevron_right_rounded,
+                                          size: 16,
+                                          color: accent,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          if (i < upcomingDeadlines.length - 1)
+                            const SizedBox(height: 10),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: _sectionSpacing),
+              ],
+
+              // 4. Current-Status Overview — consistent outer heading + card layout.
               const DashboardSectionHeader(
                 title: 'Current-Status Overview',
                 subtitle:

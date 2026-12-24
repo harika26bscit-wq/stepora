@@ -3,18 +3,10 @@ import 'package:flutter/material.dart';
 import '../models/application_record.dart';
 import '../state/stepora_controller.dart';
 import '../theme/stepora_theme.dart';
+import '../utils/date_formatters.dart';
 import 'application_form_dialog.dart';
 import 'application_list_card.dart';
 import 'next_action_callout.dart';
-
-String formatRelativeTime(DateTime dateTime) {
-  final diff = DateTime.now().difference(dateTime);
-  if (diff.inMinutes < 1) return 'Just now';
-  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-  if (diff.inHours < 24) return '${diff.inHours}h ago';
-  if (diff.inDays == 1) return 'Yesterday';
-  return '${diff.inDays}d ago';
-}
 
 Future<bool> confirmDeleteApplication({
   required BuildContext context,
@@ -127,7 +119,20 @@ class _ApplicationDetailsScreenState extends State<_ApplicationDetailsScreen> {
           );
         }
 
-        final urgent = isDueUrgent(record);
+        final urgency = deadlineUrgencyFor(record);
+        final highlightDeadline = urgency == DeadlineUrgency.overdue ||
+            urgency == DeadlineUrgency.today;
+        final soonDeadline = urgency == DeadlineUrgency.soon;
+        final deadlineColor = highlightDeadline
+            ? palette.needsAttentionAccent
+            : (soonDeadline
+                ? palette.inProgressAccent
+                : theme.colorScheme.onSurface);
+        final deadlineSurface = highlightDeadline
+            ? palette.needsAttentionSurface
+            : (soonDeadline
+                ? palette.inProgressSurface
+                : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5));
 
         return Scaffold(
           appBar: AppBar(
@@ -351,70 +356,82 @@ class _ApplicationDetailsScreenState extends State<_ApplicationDetailsScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      // 5. Dates section.
+                      // 5. Dates & Deadlines section with clear meaning for each date.
                       _DetailSectionCard(
                         icon: Icons.event_outlined,
-                        title: 'Dates',
+                        title: 'Dates & Deadlines',
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: deadlineSurface,
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(
+                              color: (highlightDeadline || soonDeadline
+                                      ? deadlineColor
+                                      : theme.colorScheme.outlineVariant)
+                                  .withValues(alpha: 0.4),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                urgency.icon,
+                                size: 12,
+                                color: highlightDeadline || soonDeadline
+                                    ? deadlineColor
+                                    : theme.colorScheme.onSurfaceVariant,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                urgency.badgeLabel,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: highlightDeadline || soonDeadline
+                                      ? deadlineColor
+                                      : theme.colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                         child: Column(
                           children: [
-                            _InfoRow(
+                            _LabeledDateRow(
+                              icon: urgency.icon,
+                              label: 'Application Deadline',
+                              description: 'Target date to finish the next action',
+                              value: formatDueSummary(
+                                record.dueDate,
+                                isCompleted: record.status ==
+                                    ApplicationStatus.completed,
+                              ),
+                              accent: highlightDeadline || soonDeadline
+                                  ? deadlineColor
+                                  : theme.colorScheme.onSurfaceVariant,
+                              emphasize: highlightDeadline || soonDeadline,
+                            ),
+                            const Divider(height: 22),
+                            _LabeledDateRow(
+                              icon: Icons.flag_outlined,
                               label: 'Submitted / Started',
+                              description: 'When this application was started',
                               value: record.submittedAt == null
                                   ? 'Not recorded'
-                                  : formatShortDate(record.submittedAt!),
+                                  : formatStandardDate(record.submittedAt!),
+                              accent: palette.totalAccent,
                             ),
-                            const SizedBox(height: 10),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SizedBox(
-                                  width: 148,
-                                  child: Text(
-                                    'Due Date',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: theme.colorScheme.onSurfaceVariant,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Row(
-                                    children: [
-                                      if (urgent) ...[
-                                        Icon(
-                                          Icons.warning_amber_rounded,
-                                          size: 15,
-                                          color: palette.needsAttentionAccent,
-                                        ),
-                                        const SizedBox(width: 5),
-                                      ],
-                                      Flexible(
-                                        child: Text(
-                                          formatDueLabel(
-                                            record.dueDate,
-                                            isCompleted: record.status ==
-                                                ApplicationStatus.completed,
-                                          ),
-                                          style: theme.textTheme.bodyMedium?.copyWith(
-                                            fontWeight: urgent
-                                                ? FontWeight.w700
-                                                : FontWeight.w500,
-                                            color: urgent
-                                                ? palette.needsAttentionAccent
-                                                : theme.colorScheme.onSurface,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            _InfoRow(
+                            const Divider(height: 22),
+                            _LabeledDateRow(
+                              icon: Icons.history_rounded,
                               label: 'Last Updated',
+                              description: 'Most recent status, doc, or note edit',
                               value:
-                                  '${formatRelativeTime(record.updatedAt)} (${formatShortDate(record.updatedAt)})',
+                                  '${formatStandardDate(record.updatedAt)} (${formatRelativeTime(record.updatedAt)})',
+                              accent: theme.colorScheme.onSurfaceVariant,
                             ),
                           ],
                         ),
@@ -510,7 +527,7 @@ class _ApplicationDetailsScreenState extends State<_ApplicationDetailsScreen> {
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          formatRelativeTime(comment.createdAt),
+                                          'Posted: ${formatStandardDate(comment.createdAt)} · ${formatRelativeTime(comment.createdAt)}',
                                           style:
                                               theme.textTheme.labelSmall?.copyWith(
                                             color: theme
@@ -1079,6 +1096,72 @@ class _DetailSectionCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _LabeledDateRow extends StatelessWidget {
+  const _LabeledDateRow({
+    required this.icon,
+    required this.label,
+    required this.description,
+    required this.value,
+    required this.accent,
+    this.emphasize = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String description;
+  final String value;
+  final Color accent;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: emphasize ? 0.14 : 0.08),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 17, color: accent),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                description,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                value,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: emphasize ? FontWeight.w700 : FontWeight.w600,
+                  color: emphasize ? accent : theme.colorScheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

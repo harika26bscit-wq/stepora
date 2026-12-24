@@ -2,55 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../models/application_record.dart';
 import '../theme/stepora_theme.dart';
-import 'application_detail_sheet.dart';
+import '../utils/date_formatters.dart';
 import 'next_action_callout.dart';
 
-const List<String> _months = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
-String formatShortDate(DateTime date) {
-  return '${_months[date.month - 1]} ${date.day}';
-}
-
-String formatDueLabel(DateTime? dueDate, {required bool isCompleted}) {
-  if (dueDate == null) return 'No due date';
-
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final target = DateTime(dueDate.year, dueDate.month, dueDate.day);
-  final daysDiff = target.difference(today).inDays;
-
-  if (isCompleted) return 'Due ${formatShortDate(dueDate)}';
-  if (daysDiff < 0) return 'Overdue (${formatShortDate(dueDate)})';
-  if (daysDiff == 0) return 'Due today';
-  if (daysDiff == 1) return 'Due tomorrow';
-  return 'Due ${formatShortDate(dueDate)}';
-}
-
 bool isDueUrgent(ApplicationRecord record) {
-  if (record.status == ApplicationStatus.completed || record.dueDate == null) {
-    return false;
-  }
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final target = DateTime(
-    record.dueDate!.year,
-    record.dueDate!.month,
-    record.dueDate!.day,
-  );
-  return target.difference(today).inDays <= 1;
+  final tier = deadlineUrgencyFor(record);
+  return tier == DeadlineUrgency.overdue || tier == DeadlineUrgency.today;
 }
 
 class StatusBadge extends StatelessWidget {
@@ -115,11 +72,29 @@ class ApplicationListCard extends StatelessWidget {
     final theme = Theme.of(context);
     final palette = context.statusPalette;
     final statusAccent = palette.accentFor(record.status);
-    final urgent = isDueUrgent(record);
-    final dueLabel = formatDueLabel(
+    final urgency = deadlineUrgencyFor(record);
+    final isOverdueOrToday = urgency == DeadlineUrgency.overdue ||
+        urgency == DeadlineUrgency.today;
+    final isSoon = urgency == DeadlineUrgency.soon;
+    final dueLabel = formatDueBadgeText(
       record.dueDate,
       isCompleted: record.status == ApplicationStatus.completed,
     );
+    final dueAccent = isOverdueOrToday
+        ? palette.needsAttentionAccent
+        : (isSoon
+            ? palette.inProgressAccent
+            : theme.colorScheme.onSurfaceVariant);
+    final dueSurface = isOverdueOrToday
+        ? palette.needsAttentionSurface
+        : (isSoon
+            ? palette.inProgressSurface
+            : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.55));
+    final dueBorder = isOverdueOrToday
+        ? palette.needsAttentionAccent.withValues(alpha: 0.38)
+        : (isSoon
+            ? palette.inProgressAccent.withValues(alpha: 0.32)
+            : theme.colorScheme.outlineVariant.withValues(alpha: 0.5));
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -191,39 +166,26 @@ class ApplicationListCard extends StatelessWidget {
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: urgent
-                                    ? palette.needsAttentionSurface
-                                    : theme.colorScheme.surfaceContainerHighest
-                                        .withValues(alpha: 0.55),
+                                color: dueSurface,
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: urgent
-                                      ? palette.needsAttentionAccent
-                                          .withValues(alpha: 0.35)
-                                      : theme.colorScheme.outlineVariant
-                                          .withValues(alpha: 0.5),
-                                ),
+                                border: Border.all(color: dueBorder),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    urgent
-                                        ? Icons.warning_amber_rounded
-                                        : Icons.calendar_today_outlined,
+                                    urgency.icon,
                                     size: 13,
-                                    color: urgent
-                                        ? palette.needsAttentionAccent
-                                        : theme.colorScheme.onSurfaceVariant,
+                                    color: dueAccent,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     dueLabel,
                                     style: theme.textTheme.labelSmall?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      color: urgent
-                                          ? palette.needsAttentionAccent
-                                          : theme.colorScheme.onSurfaceVariant,
+                                      fontWeight: isOverdueOrToday || isSoon
+                                          ? FontWeight.w700
+                                          : FontWeight.w600,
+                                      color: dueAccent,
                                     ),
                                   ),
                                 ],
@@ -270,7 +232,7 @@ class ApplicationListCard extends StatelessWidget {
                                   const SizedBox(width: 12),
                                 ],
                                 Text(
-                                  'Updated ${formatRelativeTime(record.updatedAt)}',
+                                  'Updated: ${formatRelativeTime(record.updatedAt)}',
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),

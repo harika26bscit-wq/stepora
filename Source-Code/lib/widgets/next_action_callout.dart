@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/application_record.dart';
 import '../theme/stepora_theme.dart';
-import 'application_list_card.dart';
+import '../utils/date_formatters.dart';
 
 /// Shared highlight widget showing each application's next action from saved process data.
 class NextActionCallout extends StatelessWidget {
@@ -21,7 +21,9 @@ class NextActionCallout extends StatelessWidget {
     final palette = context.statusPalette;
     final isCompleted = record.status == ApplicationStatus.completed;
     final isAttention = record.status == ApplicationStatus.needsAttention;
-    final urgent = isDueUrgent(record);
+    final urgency = deadlineUrgencyFor(record);
+    final urgent =
+        urgency == DeadlineUrgency.overdue || urgency == DeadlineUrgency.today;
 
     final accent = isCompleted
         ? palette.completedAccent
@@ -83,15 +85,26 @@ class NextActionCallout extends StatelessWidget {
                   ),
                 ),
                 if (!compact && record.dueDate != null)
-                  Text(
-                    formatDueLabel(
-                      record.dueDate,
-                      isCompleted: isCompleted,
-                    ),
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: urgent ? palette.needsAttentionAccent : accent,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        deadlineUrgencyFor(record).icon,
+                        size: 13,
+                        color: urgent ? palette.needsAttentionAccent : accent,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        formatDueBadgeText(
+                          record.dueDate,
+                          isCompleted: isCompleted,
+                        ),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: urgent ? palette.needsAttentionAccent : accent,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
                   ),
               ],
             ),

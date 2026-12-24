@@ -29,9 +29,10 @@ void main() {
     expect(find.text('Needs Attention'), findsWidgets);
 
     expect(find.text('Current-Status Overview'), findsOneWidget);
+    expect(find.text('Upcoming Deadlines'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
     expect(find.textContaining('NEXT ACTION'), findsWidgets);
-    expect(find.text('Due tomorrow'), findsOneWidget);
+    expect(find.textContaining('Due tomorrow ·'), findsWidgets);
     expect(find.byIcon(ApplicationStatus.inProgress.icon), findsWidgets);
     expect(find.byIcon(ApplicationStatus.completed.icon), findsWidgets);
     expect(find.byIcon(ApplicationStatus.needsAttention.icon), findsWidgets);
@@ -85,7 +86,10 @@ void main() {
     expect(find.text('2 of 4 completed'), findsOneWidget);
     expect(find.text('Current'), findsWidgets);
     expect(find.text('Upcoming'), findsWidgets);
-    expect(find.text('Dates'), findsOneWidget);
+    expect(find.text('Dates & Deadlines'), findsOneWidget);
+    expect(find.text('Application Deadline'), findsOneWidget);
+    expect(find.text('Submitted / Started'), findsOneWidget);
+    expect(find.text('Last Updated'), findsOneWidget);
     expect(find.text('Notes'), findsOneWidget);
 
     // Move active stage to Step 4 and verify timeline count updates.

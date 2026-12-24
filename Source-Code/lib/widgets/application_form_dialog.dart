@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/application_record.dart';
 import '../state/stepora_controller.dart';
 import '../theme/stepora_theme.dart';
+import '../utils/date_formatters.dart';
 import 'application_list_card.dart';
 
 /// Opens the phone-friendly, card-organized Add / Edit process form.
@@ -277,9 +278,7 @@ class _ApplicationFormScreenState extends State<_ApplicationFormScreen> {
   }
 
   String _formatDateField(DateTime date) {
-    final month = date.month.toString().padLeft(2, '0');
-    final day = date.day.toString().padLeft(2, '0');
-    return '${date.year}-$month-$day (${formatShortDate(date)})';
+    return formatStandardDate(date);
   }
 
   @override
@@ -406,7 +405,7 @@ class _ApplicationFormScreenState extends State<_ApplicationFormScreen> {
                                   ),
                                 ),
                                 Text(
-                                  formatDueLabel(
+                                  formatDueBadgeText(
                                     existing.dueDate,
                                     isCompleted: existing.status ==
                                         ApplicationStatus.completed,
@@ -630,8 +629,8 @@ class _ApplicationFormScreenState extends State<_ApplicationFormScreen> {
                           const SizedBox(height: 16),
                           Text(
                             _isEditing && existing != null
-                                ? 'Due date (saved: ${formatDueLabel(existing.dueDate, isCompleted: existing.status == ApplicationStatus.completed)})'
-                                : 'Due date (optional)',
+                                ? 'Application deadline (saved: ${formatDueSummary(existing.dueDate, isCompleted: existing.status == ApplicationStatus.completed)})'
+                                : 'Application deadline (optional)',
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                               fontWeight: FontWeight.w600,
@@ -659,8 +658,8 @@ class _ApplicationFormScreenState extends State<_ApplicationFormScreen> {
                                   ),
                                   label: Text(
                                     _dueDate == null
-                                        ? 'Choose a due date'
-                                        : 'Due: ${_formatDateField(_dueDate!)}',
+                                        ? 'Choose deadline date'
+                                        : 'Deadline: ${_formatDateField(_dueDate!)}',
                                   ),
                                 ),
                               ),
