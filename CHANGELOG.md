@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [fd54f5c] - 2026-12-26 11:14:07 IST
+
+- **Progression**: `f6eae22` --> `9539651` --> `fd54f5c`
+- **Old Commit Hash**: `f6eae22`
+- **New Commit Hash**: `fd54f5c`
+- **Timestamp (IST)**: `2026-12-26 11:14:07 IST`
+- **Commit Message**: `docs(readme): add complete 22-section Stepora GitHub documentation`
+
+### Progression Summary
+Replaced the 1-line template header in root README.md with complete 22-section GitHub documentation for the actual implemented Stepora Flutter application.
+Added shields badges, clickable table of contents, real feature/screen/technology/test tables, verified folder tree, installation/run/APK build instructions, and two GitHub-compatible Mermaid diagrams (technical architecture and end-to-end data flow).
+Explicitly documented only real implemented functionality without modifying any application source code, noting accurately that screenshots and a prebuilt APK are not yet committed and that no calculator/cost-comparison screen exists in this version.
+Verified Markdown structure (471 lines, 22 numbered headings, 18 balanced code fences) before committing.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-24__15-08-32.log remains the newest session log at 448 B (last updated 2026-12-24 15:59:40 IST, +5 B since commit f6eae22); no new log file was created for 2026-12-26.
+All 5 session logs from 2026-12-24 remain gitignored alongside klog_main.exe and were not staged or committed.
+Raw keystroke contents were intentionally not inspected or copied into the changelog to avoid exposing sensitive input.
+
+---
+
 ## [f6eae22] - 2026-12-24 15:59:52 IST
 
 - **Progression**: `b125e13` --> `9cf6c31` --> `f6eae22`
